@@ -1,6 +1,6 @@
 # @interop/ed25519-verification-key ChangeLog
 
-## 8.3.0 - TBD
+## 8.3.0 - 2026-12-14
 
 ### Changed
 - Document `generate({ seed })`. The seed is 32 bytes, used directly as the
