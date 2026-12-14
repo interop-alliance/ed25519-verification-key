@@ -390,8 +390,13 @@ export class Ed25519VerificationKey extends AbstractKeyPair {
    * Generates a KeyPair with an optional deterministic seed.
    *
    * @param {object} [options={}] - Options hashmap.
-   * @param {Uint8Array} [options.seed] - A 32-byte array seed for a
-   *   deterministic key.
+   * @param {Uint8Array} [options.seed] - A 32-byte seed for a deterministic
+   *   key. It is used directly as the Ed25519 private seed, with no key
+   *   derivation. Do not reuse one seed across algorithms or parameter sets.
+   *   Derive a separate seed for each. An X25519 key converted from this key
+   *   with `fromEd25519()` is tied to the same seed. The `@interop` did CLI
+   *   shows caller-side derivation (HKDF-SHA256 per algorithm). Any other
+   *   length or type throws a `TypeError`.
    *
    * @returns {Promise<Ed25519VerificationKey>} Resolves with generated
    *   public/private key pair.
@@ -401,7 +406,13 @@ export class Ed25519VerificationKey extends AbstractKeyPair {
     ...keyPairOptions
   }: GenerateKeyPairOptions = {}): Promise<Ed25519VerificationKey> {
     let keyObject
-    if (seed) {
+    if (seed !== undefined) {
+      if (!(seed instanceof Uint8Array)) {
+        throw new TypeError('"seed" must be a Uint8Array.')
+      }
+      if (seed.length !== 32) {
+        throw new TypeError('Secret key seed must be 32 bytes.')
+      }
       keyObject = await ed25519.generateKeyPairFromSeed(seed)
     } else {
       keyObject = await ed25519.generateKeyPair()

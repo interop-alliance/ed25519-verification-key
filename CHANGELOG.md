@@ -1,5 +1,14 @@
 # @interop/ed25519-verification-key ChangeLog
 
+## 8.3.0 - TBD
+
+### Changed
+- Document `generate({ seed })`. The seed is 32 bytes, used directly as the
+  Ed25519 private seed. Do not reuse it across algorithms.
+- `generate({ seed })` now throws a `TypeError` unless the seed is a 32-byte
+  `Uint8Array` (a `Buffer` is accepted). Previously, other lengths and falsy
+  values were accepted or silently ignored.
+
 ## 8.2.2 - 2026-10-12
 
 ### Changed

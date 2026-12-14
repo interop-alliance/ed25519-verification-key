@@ -95,6 +95,48 @@ describe('Ed25519VerificationKey', () => {
       expect(keyPair1.publicKeyMultibase).toBe(keyPair2.publicKeyMultibase)
       expect(keyPair1.privateKeyMultibase).toBe(keyPair2.privateKeyMultibase)
     })
+
+    it('should treat an undefined seed as random', async () => {
+      const keyPair1 = await Ed25519VerificationKey.generate({
+        seed: undefined
+      })
+      const keyPair2 = await Ed25519VerificationKey.generate()
+      expect(keyPair1.publicKeyMultibase).not.toBe(keyPair2.publicKeyMultibase)
+    })
+
+    it('should accept a 32-byte Buffer seed', async () => {
+      const seed = new Uint8Array(32).fill(0x01)
+      const fromBytes = await Ed25519VerificationKey.generate({ seed })
+      const fromBuffer = await Ed25519VerificationKey.generate({
+        seed: Buffer.from(seed)
+      })
+      expect(fromBuffer.publicKeyMultibase).toBe(fromBytes.publicKeyMultibase)
+    })
+
+    it('should reject seeds of the wrong length', async () => {
+      for (const length of [0, 16, 31, 33, 64]) {
+        await expect(
+          Ed25519VerificationKey.generate({ seed: new Uint8Array(length) })
+        ).rejects.toThrow(new TypeError('Secret key seed must be 32 bytes.'))
+      }
+    })
+
+    it('should reject seeds that are not a Uint8Array', async () => {
+      const bad = [
+        'a'.repeat(32),
+        new Array(32).fill(1),
+        null,
+        0,
+        32,
+        {},
+        new ArrayBuffer(32)
+      ]
+      for (const seed of bad) {
+        await expect(
+          Ed25519VerificationKey.generate({ seed: seed as any })
+        ).rejects.toThrow(new TypeError('"seed" must be a Uint8Array.'))
+      }
+    })
   })
 
   describe('export (Multikey)', () => {

@@ -82,14 +82,27 @@ To generate a new public/private key pair:
 
 * `{string} [controller]` Optional controller URI or DID to initialize the
   generated key. (This will also init the key id.)
-* `{string} [seed]` Optional deterministic seed value from which to generate the
-  key.
+* `{Uint8Array} [seed]` Optional 32-byte seed from which to generate the key
+  deterministically. It is used directly as the Ed25519 private seed, with no
+  key derivation. The same seed always gives the same key pair. A random seed is
+  used if omitted. Any other length or type throws a `TypeError`.
 
 ```js
 import {Ed25519VerificationKey} from '@interop/ed25519-verification-key';
 
 const edKeyPair = await Ed25519VerificationKey.generate();
 ```
+
+Do not use the same seed for more than one algorithm or parameter set. Derive a
+separate seed for each. An X25519 key converted from an Ed25519 key with
+`X25519KeyAgreementKey2020.fromEd25519()` is tied to the same seed, so it
+shares that secret material.
+
+The caller is responsible for this separation. The `@interop` did CLI is one
+example. It uses its secret seed directly for Ed25519. For other algorithms it
+derives a per-algorithm seed with HKDF-SHA256, an empty salt, 32 bytes of
+output, and an info string such as `x25519-key-derivation` or
+`ml-dsa-65-key-derivation`.
 
 ### Importing a key pair from storage
 
